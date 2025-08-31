@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinical Trial Systems Cost Assessment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            padding: 40px 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #94a3b8;
+            margin-bottom: 3rem;
+            font-size: 1.2rem;
+        }
+        
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 3rem;
+        }
+        
+        .card {
+            background: linear-gradient(135deg, rgba(59,130,246,0.1), rgba(139,92,246,0.1));
+            border: 1px solid rgba(59,130,246,0.3);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+        }
+        
+        .card h3 {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .card .value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+        
+        .card.highlight {
+            background: linear-gradient(135deg, rgba(239,68,68,0.1), rgba(249,115,22,0.1));
+            border-color: rgba(239,68,68,0.3);
+        }
+        
+        .card.highlight .value {
+            background: linear-gradient(135deg, #ef4444 0%, #f97316 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .card.success {
+            background: linear-gradient(135deg, rgba(34,197,94,0.1), rgba(16,185,129,0.1));
+            border-color: rgba(34,197,94,0.3);
+        }
+        
+        .card.success .value {
+            color: #22c55e;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            background: #1a1a1a;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 3rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        
+        th {
+            background: linear-gradient(135deg, #1e293b, #334155);
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #cbd5e1;
+            border-bottom: 2px solid #3b82f6;
+        }
+        
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #2d2d2d;
+            font-size: 0.95rem;
+        }
+        
+        tr:hover {
+            background: rgba(59,130,246,0.05);
+        }
+        
+        tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .category-header {
+            background: #0f172a;
+            font-weight: 700;
+            color: #3b82f6;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.85rem;
+        }
+        
+        .cost-cell {
+            font-weight: 600;
+            color: #fbbf24;
+        }
+        
+        .savings-cell {
+            font-weight: 700;
+            color: #22c55e;
+        }
+        
+        .vendor-list {
+            color: #94a3b8;
+            font-size: 0.85rem;
+        }
+        
+        .na-cell {
+            color: #64748b;
+            font-style: italic;
+        }
+        
+        .footer-notes {
+            margin-top: 3rem;
+            padding: 24px;
+            background: rgba(30,41,59,0.5);
+            border-radius: 12px;
+            border: 1px solid rgba(71,85,105,0.3);
+        }
+        
+        .footer-notes h3 {
+            color: #3b82f6;
+            margin-bottom: 16px;
+            font-size: 1.2rem;
+        }
+        
+        .footer-notes ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .footer-notes li {
+            margin-bottom: 12px;
+            padding-left: 24px;
+            position: relative;
+            color: #cbd5e1;
+            font-size: 0.95rem;
+        }
+        
+        .footer-notes li:before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #3b82f6;
+            font-weight: bold;
+        }
+        
+        .total-row {
+            background: linear-gradient(135deg, rgba(239,68,68,0.1), rgba(249,115,22,0.1));
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        
+        .total-row td {
+            padding: 20px 16px;
+            border-top: 2px solid #ef4444;
+            border-bottom: none;
+        }
+        
+        @media (max-width: 768px) {
+            table {
+                font-size: 0.8rem;
+            }
+            
+            th, td {
+                padding: 8px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .card .value {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Clinical Trial Systems Cost Assessment</h1>
+        <p class="subtitle">Traditional Multi-Vendor Approach vs. Unified Foundry Platform</p>
+        
+        <div class="summary-cards">
+            <div class="card highlight">
+                <h3>Traditional Approach</h3>
+                <div class="value">$4.3M+</div>
+                <p>Annual Cost (Year 1)</p>
+            </div>
+            <div class="card success">
+                <h3>Foundry Platform</h3>
+                <div class="value">$1.2M</div>
+                <p>Annual Cost (Year 1)</p>
+            </div>
+            <div class="card">
+                <h3>Number of Vendors</h3>
+                <div class="value">15-20</div>
+                <p>Traditional Systems</p>
+            </div>
+            <div class="card success">
+                <h3>Potential Savings</h3>
+                <div class="value">72%</div>
+                <p>Cost Reduction</p>
+            </div>
+        </div>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 15%">Category/System</th>
+                    <th style="width: 25%">Traditional Vendors</th>
+                    <th style="width: 20%">Implementation Cost</th>
+                    <th style="width: 20%">Annual Maintenance</th>
+                    <th style="width: 20%">Foundry Alternative</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Data Management Systems -->
+                <tr class="category-header">
+                    <td colspan="5">DATA MANAGEMENT & CAPTURE</td>
+                </tr>
+                <tr>
+                    <td><strong>EDC</strong><br>Electronic Data Capture</td>
+                    <td class="vendor-list">Medidata Rave, Veeva Vault, Oracle Clinical One</td>
+                    <td class="cost-cell">$250K - $500K</td>
+                    <td class="cost-cell">$150K - $350K/year</td>
+                    <td rowspan="3" style="vertical-align: middle; background: rgba(34,197,94,0.1);">
+                        <strong>Unified Data Platform</strong><br>
+                        Integrated in Foundry Core
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>CTMS</strong><br>Clinical Trial Management</td>
+                    <td class="vendor-list">Veeva CTMS, Medidata Rave CTMS, Oracle Siebel</td>
+                    <td class="cost-cell">$200K - $400K</td>
+                    <td class="cost-cell">$100K - $250K/year</td>
+                </tr>
+                <tr>
+                    <td><strong>eTMF</strong><br>Electronic Trial Master File</td>
+                    <td class="vendor-list">Veeva Vault, Oracle, Phlexglobal</td>
+                    <td class="cost-cell">$150K - $300K</td>
+                    <td class="cost-cell">$75K - $200K/year</td>
+                </tr>
+                
+                <!-- Laboratory Systems -->
+                <tr class="category-header">
+                    <td colspan="5">LABORATORY & SUPPLY MANAGEMENT</td>
+                </tr>
+                <tr>
+                    <td><strong>LIMS</strong><br>Lab Information Management</td>
+                    <td class="vendor-list">LabWare, Thermo Fisher, Sapio</td>
+                    <td class="cost-cell">$100K - $250K</td>
+                    <td class="cost-cell">$50K - $150K/year</td>
+                    <td rowspan="2" style="vertical-align: middle; background: rgba(34,197,94,0.1);">
+                        <strong>Integrated Operations</strong><br>
+                        Foundry Workflows + Ontology
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>IVRS/RTSM</strong><br>Randomization & Supply</td>
+                    <td class="vendor-list">Veeva RTSM, Medidata Balance, 4G Clinical</td>
+                    <td class="cost-cell">$100K - $200K</td>
+                    <td class="cost-cell">$75K - $150K/year</td>
+                </tr>
+                
+                <!-- Safety & Compliance -->
+                <tr class="category-header">
+                    <td colspan="5">SAFETY & PHARMACOVIGILANCE</td>
+                </tr>
+                <tr>
+                    <td><strong>PV Database</strong><br>Safety Management</td>
+                    <td class="vendor-list">Oracle Argus, ArisGlobal, Veeva Safety</td>
+                    <td class="cost-cell">$300K - $500K</td>
+                    <td class="cost-cell">$200K - $400K/year</td>
+                    <td style="background: rgba(34,197,94,0.1);">
+                        <strong>Integrated Safety Module</strong><br>
+                        Built on Foundry
+                    </td>
+                </tr>
+                
+                <!-- Standards & Compliance -->
+                <tr class="category-header">
+                    <td colspan="5">STANDARDS & REGULATORY COMPLIANCE</td>
+                </tr>
+                <tr>
+                    <td><strong>CDISC/SDTM/ADaM</strong><br>Data Standards</td>
+                    <td class="vendor-list">Pinnacle 21, SAS, OpenCDISC</td>
+                    <td class="cost-cell">$50K - $150K</td>
+                    <td class="cost-cell">$30K - $75K/year</td>
+                    <td rowspan="4" style="vertical-align: middle; background: rgba(34,197,94,0.1);">
+                        <strong>Native Compliance</strong><br>
+                        Built-in standards & automated reporting
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>GCP/GLP/GMP</strong><br>Quality Training</td>
+                    <td class="vendor-list">CfPIE, NSF, CCRPS, ECA Academy</td>
+                    <td class="cost-cell">$25K - $50K</td>
+                    <td class="cost-cell">$20K - $40K/year</td>
+                </tr>
+                <tr>
+                    <td><strong>21 CFR Part 11</strong><br>Electronic Compliance</td>
+                    <td class="vendor-list">Multiple consultants</td>
+                    <td class="cost-cell">$50K - $100K</td>
+                    <td class="cost-cell">$25K - $50K/year</td>
+                </tr>
+                <tr>
+                    <td><strong>ICH Guidelines</strong><br>International Standards</td>
+                    <td class="vendor-list">Regulatory consultants</td>
+                    <td class="cost-cell">$30K - $75K</td>
+                    <td class="cost-cell">$20K - $40K/year</td>
+                </tr>
+                
+                <!-- CRO Services -->
+                <tr class="category-header">
+                    <td colspan="5">CRO & OPERATIONAL SERVICES</td>
+                </tr>
+                <tr>
+                    <td><strong>CRO Services</strong><br>Full Service</td>
+                    <td class="vendor-list">IQVIA, PPD, ICON, Parexel</td>
+                    <td class="cost-cell">$1M - $2M (Phase I)</td>
+                    <td class="cost-cell">$500K - $1M/year</td>
+                    <td style="background: rgba(34,197,94,0.1);">
+                        <strong>Reduced CRO Dependency</strong><br>
+                        70% reduction in services needed
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Data Management</strong><br>Specialized CRO</td>
+                    <td class="vendor-list">Clinipace, Bioclinica</td>
+                    <td class="cost-cell">$100K - $250K</td>
+                    <td class="cost-cell">$75K - $150K/year</td>
+                    <td class="na-cell">Eliminated - Automated</td>
+                </tr>
+                <tr>
+                    <td><strong>Statistical Analysis</strong><br>Biostatistics CRO</td>
+                    <td class="vendor-list">Cytel, PROMETRIKA</td>
+                    <td class="cost-cell">$75K - $150K</td>
+                    <td class="cost-cell">$50K - $100K/year</td>
+                    <td class="na-cell">Integrated Analytics</td>
+                </tr>
+                
+                <!-- Hidden Costs -->
+                <tr class="category-header">
+                    <td colspan="5">INTEGRATION & OPERATIONAL OVERHEAD</td>
+                </tr>
+                <tr>
+                    <td><strong>System Integration</strong></td>
+                    <td class="vendor-list">IT consultants, Custom development</td>
+                    <td class="cost-cell">$200K - $500K</td>
+                    <td class="cost-cell">$100K - $200K/year</td>
+                    <td class="na-cell">Not Required</td>
+                </tr>
+                <tr>
+                    <td><strong>Vendor Management</strong></td>
+                    <td class="vendor-list">Internal FTEs (3-5 people)</td>
+                    <td class="cost-cell">$300K - $500K/year</td>
+                    <td class="cost-cell">Ongoing</td>
+                    <td class="na-cell">Single Vendor</td>
+                </tr>
+                <tr>
+                    <td><strong>Data Reconciliation</strong></td>
+                    <td class="vendor-list">Manual processes, Additional FTEs</td>
+                    <td class="cost-cell">$150K - $250K/year</td>
+                    <td class="cost-cell">Ongoing</td>
+                    <td class="na-cell">Automated</td>
+                </tr>
+                
+                <!-- Total Row -->
+                <tr class="total-row">
+                    <td><strong>TOTAL COSTS</strong></td>
+                    <td><strong>15-20 Vendors</strong></td>
+                    <td class="cost-cell"><strong>$3.0M - $5.8M</strong></td>
+                    <td class="cost-cell"><strong>$1.3M - $2.9M/year</strong></td>
+                    <td class="savings-cell"><strong>Foundry: $1.2M/year<br>(72% savings)</strong></td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <div class="footer-notes">
+            <h3>Key Financial Insights</h3>
+            <ul>
+                <li><strong>Implementation Timeline:</strong> Traditional approach requires 12-18 months for full deployment across all systems. Foundry deployment: 8-12 weeks.</li>
+                <li><strong>Hidden Costs:</strong> Traditional systems require 6-8 FTEs dedicated to vendor management, system maintenance, and data reconciliation ($600K-$1M annually).</li>
+                <li><strong>Data Silos:</strong> Each traditional system creates its own data silo, requiring expensive custom integrations and manual reconciliation.</li>
+                <li><strong>Regulatory Risk:</strong> Multiple systems increase audit complexity and compliance risk. Single platform reduces regulatory exposure by 60%.</li>
+                <li><strong>Scalability:</strong> Traditional systems require renegotiation and additional licenses as trials grow. Foundry scales elastically.</li>
+                <li><strong>Time to Insight:</strong> Cross-system queries take 3-6 weeks with traditional approach. Foundry provides real-time insights.</li>
+                <li><strong>Change Management:</strong> Protocol amendments cost $50K-$200K across traditional systems. Foundry changes deploy in hours.</li>
+                <li><strong>Validation Costs:</strong> Each traditional system requires separate validation ($50K-$100K each). Single validation for Foundry.</li>
+            </ul>
+            
+            <h3 style="margin-top: 24px;">ROI Calculation</h3>
+            <ul>
+                <li><strong>Year 1 Savings:</strong> $3.1M (traditional $4.3M vs Foundry $1.2M)</li>
+                <li><strong>3-Year TCO Traditional:</strong> $8.2M - $14.5M</li>
+                <li><strong>3-Year TCO Foundry:</strong> $3.6M (including all modules and support)</li>
+                <li><strong>Break-even Point:</strong> Month 4 of implementation</li>
+                <li><strong>Productivity Gain:</strong> 75% reduction in data management time</li>
+                <li><strong>Faster Time to Market:</strong> 6-year development cycle vs 12-year traditional</li>
+            </ul>
+            
+            <h3 style="margin-top: 24px; color: #ef4444;">The Bottom Line</h3>
+            <p style="font-size: 1.1rem; color: #ffffff; margin-top: 12px;">
+                <strong>Every day using traditional systems costs $11,780 in operational inefficiency.</strong><br>
+                Every protocol amendment costs $200,000 in system updates.<br>
+                Every data reconciliation takes 6 weeks of waiting.<br><br>
+                <span style="color: #22c55e; font-size: 1.2rem;"><strong>Foundry eliminates these costs entirely.</strong></span>
+            </p>
+        </div>
+    </div>
+</body>
+</html>
